@@ -64,7 +64,7 @@
       justify-content: space-between;
       gap: 8px;
       padding-bottom: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       border-bottom: 1px solid var(--border-subtle);
       font-size: 12.5px;
     }
@@ -129,13 +129,13 @@
     }
 
     .mode-btn {
-      height: 36px;
+      height: 38px;
       border-radius: 10px;
       border: 1px solid var(--border-subtle);
       background: #FFFFFF;
       color: var(--text-muted);
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -394,8 +394,8 @@
 
     <div class="audio-mode-box">
       <div class="mode-toggle-row">
-        <button type="button" id="modeAutoBtn" class="mode-btn" onclick="setModeSuara('auto')">1. Otomatis</button>
-        <button type="button" id="modeManualBtn" class="mode-btn active" onclick="setModeSuara('manual')">2. Manual</button>
+        <button type="button" id="modeAutoBtn" class="mode-btn" onclick="setModeSuara('auto')">Auto</button>
+        <button type="button" id="modeManualBtn" class="mode-btn active" onclick="setModeSuara('manual')">Manual</button>
       </div>
       <div class="auto-all-row">
         <button type="button" class="btn-mini-audio" onclick="putarSemuaKanjiArti()">Putar Semua Kanji &amp; Arti</button>
@@ -503,7 +503,7 @@
       if (statusText) {
         statusEl.textContent = statusText;
       } else {
-        statusEl.textContent = audioMode === "auto" ? "Otomatis" : "Manual";
+        statusEl.textContent = audioMode === "auto" ? "Auto" : "Manual";
       }
     }
 
