@@ -94,7 +94,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .step-label {
@@ -113,45 +113,11 @@
       max-width: 210px;
     }
 
-    .audio-mode-box {
-      width: 100%;
-      background: #F8FAFC;
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 14px;
-    }
-
-    .mode-toggle-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .mode-btn {
-      height: 38px;
-      border-radius: 10px;
-      border: 1px solid var(--border-subtle);
-      background: #FFFFFF;
-      color: var(--text-muted);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .mode-btn.active {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-      color: var(--primary);
-      font-weight: 700;
-    }
-
     .kanji-question-box {
       position: relative;
       width: 100%;
       max-width: 100%;
-      min-height: 148px;
+      min-height: 152px;
       background: #F8FAFC;
       border: 1.5px solid var(--primary-border);
       border-radius: 16px;
@@ -254,25 +220,15 @@
       line-height: 1.35;
     }
 
-    .nav-controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .nav-controls.auto-single {
-      grid-template-columns: 1fr;
-    }
-
     .btn-primary {
       width: 100%;
-      height: 48px;
+      height: 50px;
       background: var(--primary);
       color: #FFFFFF;
       border: none;
       border-radius: 14px;
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
@@ -282,26 +238,6 @@
 
     .btn-primary:hover {
       background: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      width: 100%;
-      height: 48px;
-      background: #F1F5F9;
-      color: var(--text-main);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 14.5px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .btn-secondary:hover {
-      background: #E2E8F0;
     }
 
     .badge-wrapper {
@@ -346,7 +282,7 @@
         padding: 10px 12px;
         margin-bottom: 12px;
       }
-      .btn-primary, .btn-secondary {
+      .btn-primary {
         height: 44px;
       }
     }
@@ -356,19 +292,12 @@
   <main class="app-container">
     <div class="player-top-bar">
       <span class="pill-irodori">IRODORI</span>
-      <span id="progressText" class="progress-pill">1 / 40</span>
+      <span id="progressText" class="progress-pill">1 / 39</span>
     </div>
 
     <div class="sub-header-row">
       <span class="step-label">Persiapan Shiken Step 15</span>
-      <span id="audioStatusMini" class="audio-status-mini">Manual</span>
-    </div>
-
-    <div class="audio-mode-box">
-      <div class="mode-toggle-row">
-        <button type="button" id="modeAutoBtn" class="mode-btn" onclick="setModeSuara('auto')">Auto</button>
-        <button type="button" id="modeManualBtn" class="mode-btn active" onclick="setModeSuara('manual')">Manual</button>
-      </div>
+      <span id="audioStatusMini" class="audio-status-mini">Auto • Siap</span>
     </div>
 
     <div class="kanji-question-box">
@@ -390,10 +319,7 @@
       <div id="exampleIdText" class="example-id"></div>
     </div>
 
-    <div id="navControls" class="nav-controls">
-      <button type="button" class="btn-secondary" onclick="sebelumnyaItem()">Sebelumnya</button>
-      <button type="button" class="btn-primary" onclick="berikutnyaItem()">Berikutnya</button>
-    </div>
+    <button type="button" id="startAutoBtn" class="btn-primary" onclick="mulaiPutarOtomatis()">Mulai</button>
 
     <div class="badge-wrapper">
       <div class="ig-badge">
@@ -451,48 +377,11 @@
     ];
 
     var currentIndex = 0;
-    var audioMode = "manual";
     var isPlayingAll = false;
     var playAllToken = 0;
 
-    function renderActionControls() {
-      var navEl = document.getElementById("navControls");
-      if (audioMode === "auto") {
-        navEl.className = "nav-controls auto-single";
-        navEl.innerHTML = '<button type="button" class="btn-primary" onclick="mulaiPutarOtomatis()">Mulai</button>';
-      } else {
-        navEl.className = "nav-controls";
-        navEl.innerHTML =
-          '<button type="button" class="btn-secondary" onclick="sebelumnyaItem()">Sebelumnya</button>' +
-          '<button type="button" class="btn-primary" onclick="berikutnyaItem()">Berikutnya</button>';
-      }
-    }
-
-    function updateAudioUI(statusText) {
-      var autoBtn = document.getElementById("modeAutoBtn");
-      var manualBtn = document.getElementById("modeManualBtn");
-      var statusEl = document.getElementById("audioStatusMini");
-
-      if (audioMode === "auto") {
-        autoBtn.classList.add("active");
-        manualBtn.classList.remove("active");
-      } else {
-        manualBtn.classList.add("active");
-        autoBtn.classList.remove("active");
-      }
-
-      if (statusText) {
-        statusEl.textContent = statusText;
-      } else {
-        statusEl.textContent = audioMode === "auto" ? "Auto" : "Manual";
-      }
-    }
-
-    function setModeSuara(mode) {
-      hentikanSuara();
-      audioMode = mode;
-      renderActionControls();
-      updateAudioUI();
+    function updateAudioStatus(text) {
+      document.getElementById("audioStatusMini").textContent = text;
     }
 
     function hentikanSuara() {
@@ -503,7 +392,6 @@
           window.speechSynthesis.cancel();
         } catch (e) {}
       }
-      updateAudioUI();
     }
 
     function ucapkanTeks(teks, lang, rate, onDone) {
@@ -528,16 +416,16 @@
     }
 
     function ucapkanKanjiDanArti(item, onDone) {
-      var currentToken = playAllToken;
+      var token = playAllToken;
       var bacaanBersih = item.reading.replace(/〜/g, "").replace(/[()]/g, "");
       var artiBersih = item.meaning.replace(/\//g, ", ");
 
-      updateAudioUI(item.kanji + " • " + bacaanBersih);
+      updateAudioStatus((currentIndex + 1) + "/" + KANJI_BANK.length + " • " + item.kanji);
       ucapkanTeks(bacaanBersih, "ja-JP", 0.92, function() {
-        if (currentToken !== playAllToken) return;
-        updateAudioUI("Arti: " + item.meaning);
+        if (token !== playAllToken) return;
+        updateAudioStatus("Arti: " + item.meaning);
         ucapkanTeks(artiBersih, "id-ID", 1.0, function() {
-          if (currentToken !== playAllToken) return;
+          if (token !== playAllToken) return;
           if (onDone) onDone();
         });
       });
@@ -553,7 +441,7 @@
         if (!isPlayingAll || token !== playAllToken) return;
         if (idx >= KANJI_BANK.length) {
           isPlayingAll = false;
-          updateAudioUI("Selesai");
+          updateAudioStatus("Selesai");
           return;
         }
         currentIndex = idx;
@@ -571,9 +459,12 @@
 
     function putarSuaraItemAktif() {
       hentikanSuara();
+      var token = playAllToken;
       var item = KANJI_BANK[currentIndex];
       ucapkanKanjiDanArti(item, function() {
-        updateAudioUI();
+        if (token === playAllToken) {
+          updateAudioStatus("Auto • Siap");
+        }
       });
     }
 
@@ -587,19 +478,6 @@
       document.getElementById("exampleIdText").textContent = item.exId;
     }
 
-    function berikutnyaItem() {
-      hentikanSuara();
-      currentIndex = (currentIndex + 1) % KANJI_BANK.length;
-      tampilkanItem();
-    }
-
-    function sebelumnyaItem() {
-      hentikanSuara();
-      currentIndex = (currentIndex - 1 + KANJI_BANK.length) % KANJI_BANK.length;
-      tampilkanItem();
-    }
-
-    renderActionControls();
     tampilkanItem();
   </script>
 </body>
