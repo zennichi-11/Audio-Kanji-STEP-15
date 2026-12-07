@@ -147,38 +147,6 @@
       font-weight: 700;
     }
 
-    .auto-all-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .btn-mini-audio {
-      flex: 1;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid var(--primary-border);
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-mini-stop {
-      height: 34px;
-      padding: 0 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border-subtle);
-      background: #FFFFFF;
-      color: var(--text-muted);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
     .kanji-question-box {
       position: relative;
       width: 100%;
@@ -292,6 +260,10 @@
       gap: 10px;
     }
 
+    .nav-controls.auto-single {
+      grid-template-columns: 1fr;
+    }
+
     .btn-primary {
       width: 100%;
       height: 48px;
@@ -397,10 +369,6 @@
         <button type="button" id="modeAutoBtn" class="mode-btn" onclick="setModeSuara('auto')">Auto</button>
         <button type="button" id="modeManualBtn" class="mode-btn active" onclick="setModeSuara('manual')">Manual</button>
       </div>
-      <div class="auto-all-row">
-        <button type="button" class="btn-mini-audio" onclick="putarSemuaKanjiArti()">Putar Semua Kanji &amp; Arti</button>
-        <button type="button" class="btn-mini-stop" onclick="hentikanSuara()">Stop</button>
-      </div>
     </div>
 
     <div class="kanji-question-box">
@@ -422,7 +390,7 @@
       <div id="exampleIdText" class="example-id"></div>
     </div>
 
-    <div class="nav-controls">
+    <div id="navControls" class="nav-controls">
       <button type="button" class="btn-secondary" onclick="sebelumnyaItem()">Sebelumnya</button>
       <button type="button" class="btn-primary" onclick="berikutnyaItem()">Berikutnya</button>
     </div>
@@ -487,6 +455,19 @@
     var isPlayingAll = false;
     var playAllToken = 0;
 
+    function renderActionControls() {
+      var navEl = document.getElementById("navControls");
+      if (audioMode === "auto") {
+        navEl.className = "nav-controls auto-single";
+        navEl.innerHTML = '<button type="button" class="btn-primary" onclick="mulaiPutarOtomatis()">Mulai</button>';
+      } else {
+        navEl.className = "nav-controls";
+        navEl.innerHTML =
+          '<button type="button" class="btn-secondary" onclick="sebelumnyaItem()">Sebelumnya</button>' +
+          '<button type="button" class="btn-primary" onclick="berikutnyaItem()">Berikutnya</button>';
+      }
+    }
+
     function updateAudioUI(statusText) {
       var autoBtn = document.getElementById("modeAutoBtn");
       var manualBtn = document.getElementById("modeManualBtn");
@@ -508,13 +489,10 @@
     }
 
     function setModeSuara(mode) {
+      hentikanSuara();
       audioMode = mode;
-      if (mode === "manual") {
-        hentikanSuara();
-      } else {
-        updateAudioUI();
-        ucapkanKanjiDanArti(KANJI_BANK[currentIndex]);
-      }
+      renderActionControls();
+      updateAudioUI();
     }
 
     function hentikanSuara() {
@@ -550,7 +528,6 @@
     }
 
     function ucapkanKanjiDanArti(item, onDone) {
-      hentikanSuara();
       var currentToken = playAllToken;
       var bacaanBersih = item.reading.replace(/〜/g, "").replace(/[()]/g, "");
       var artiBersih = item.meaning.replace(/\//g, ", ");
@@ -561,20 +538,18 @@
         updateAudioUI("Arti: " + item.meaning);
         ucapkanTeks(artiBersih, "id-ID", 1.0, function() {
           if (currentToken !== playAllToken) return;
-          updateAudioUI();
           if (onDone) onDone();
         });
       });
     }
 
-    function putarSemuaKanjiArti() {
+    function mulaiPutarOtomatis() {
       hentikanSuara();
-      audioMode = "auto";
       isPlayingAll = true;
       var token = playAllToken;
-      var idx = currentIndex;
+      var idx = 0;
 
-      function langkahBerikutnya() {
+      function putarUrutan() {
         if (!isPlayingAll || token !== playAllToken) return;
         if (idx >= KANJI_BANK.length) {
           isPlayingAll = false;
@@ -582,25 +557,27 @@
           return;
         }
         currentIndex = idx;
-        tampilkanItem(false);
+        tampilkanItem();
         var item = KANJI_BANK[idx];
         idx++;
-        updateAudioUI("(" + idx + "/" + KANJI_BANK.length + ") " + item.kanji);
         ucapkanKanjiDanArti(item, function() {
           if (!isPlayingAll || token !== playAllToken) return;
-          setTimeout(langkahBerikutnya, 250);
+          setTimeout(putarUrutan, 300);
         });
       }
 
-      langkahBerikutnya();
+      putarUrutan();
     }
 
     function putarSuaraItemAktif() {
+      hentikanSuara();
       var item = KANJI_BANK[currentIndex];
-      ucapkanKanjiDanArti(item);
+      ucapkanKanjiDanArti(item, function() {
+        updateAudioUI();
+      });
     }
 
-    function tampilkanItem(triggerAutoAudio) {
+    function tampilkanItem() {
       var item = KANJI_BANK[currentIndex];
       document.getElementById("progressText").textContent = (currentIndex + 1) + " / " + KANJI_BANK.length;
       document.getElementById("kanjiPrompt").textContent = item.kanji;
@@ -608,25 +585,22 @@
       document.getElementById("meaningText").textContent = item.meaning;
       document.getElementById("exampleJpText").textContent = item.exJp;
       document.getElementById("exampleIdText").textContent = item.exId;
-
-      if (triggerAutoAudio && audioMode === "auto" && !isPlayingAll) {
-        ucapkanKanjiDanArti(item);
-      }
     }
 
     function berikutnyaItem() {
       hentikanSuara();
       currentIndex = (currentIndex + 1) % KANJI_BANK.length;
-      tampilkanItem(true);
+      tampilkanItem();
     }
 
     function sebelumnyaItem() {
       hentikanSuara();
       currentIndex = (currentIndex - 1 + KANJI_BANK.length) % KANJI_BANK.length;
-      tampilkanItem(true);
+      tampilkanItem();
     }
 
-    tampilkanItem(false);
+    renderActionControls();
+    tampilkanItem();
   </script>
 </body>
 </html>
